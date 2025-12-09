@@ -1,0 +1,148 @@
+-- 1. Creación de la base de datos
+CREATE DATABASE IF NOT EXISTS liga_futbol_5;
+USE liga_futbol_5;
+
+-- 2. Tabla de Equipos
+CREATE TABLE equipos (
+    id_equipo INT PRIMARY KEY AUTO_INCREMENT,
+    nombre VARCHAR(100) NOT NULL UNIQUE
+);
+
+-- 3. Tabla de Árbitros
+CREATE TABLE arbitros (
+    id_arbitro INT PRIMARY KEY AUTO_INCREMENT,
+    nombre VARCHAR(100) NOT NULL
+);
+
+-- 4. Tabla de Jugadores
+CREATE TABLE jugadores (
+    id_jugador INT PRIMARY KEY AUTO_INCREMENT,
+    nombre VARCHAR(100) NOT NULL,
+    id_equipo INT NOT NULL,
+    FOREIGN KEY (id_equipo) REFERENCES equipos(id_equipo)
+);
+
+-- 5. Tabla de Partidos
+CREATE TABLE partidos (
+    id_partido INT PRIMARY KEY AUTO_INCREMENT,
+    id_local INT NOT NULL,
+    id_visitante INT NOT NULL,
+    goles_local INT NOT NULL DEFAULT 0,
+    goles_visitante INT NOT NULL DEFAULT 0,
+    id_arbitro INT NOT NULL,
+    fecha DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    
+    FOREIGN KEY (id_local) REFERENCES equipos(id_equipo),
+    FOREIGN KEY (id_visitante) REFERENCES equipos(id_equipo),
+    FOREIGN KEY (id_arbitro) REFERENCES arbitros(id_arbitro),
+    
+    -- Restricción para que un equipo no juegue contra sí mismo
+    CHECK (id_local != id_visitante) 
+);
+
+-- 6. Tabla de Goles
+-- Esta tabla se relaciona con el PARTIDO en el que ocurrió el gol y el JUGADOR que lo anotó.
+CREATE TABLE goles (
+    id_gol INT PRIMARY KEY AUTO_INCREMENT,
+    id_partido INT NOT NULL,
+    id_jugador INT NOT NULL,
+    -- Podríamos añadir un campo para el minuto del gol, por ejemplo: minuto_gol INT,
+    
+    FOREIGN KEY (id_partido) REFERENCES partidos(id_partido),
+    FOREIGN KEY (id_jugador) REFERENCES jugadores(id_jugador)
+);
+
+
+
+
+
+
+-- I. Inserción de 5 Equipos
+INSERT INTO equipos (nombre) VALUES
+('Los Invencibles'),
+('Máquina Celeste'),
+('Rayos de Sol'),
+('Tigres F.C.'),
+('Deportivo Goleador');
+
+-- II. Inserción de 7 Árbitros
+INSERT INTO arbitros (nombre) VALUES
+('Juan Pérez'),
+('María García'),
+('Carlos López'),
+('Ana Rodríguez'),
+('Pedro Sánchez'),
+('Laura Gómez'),
+('Miguel Torres');
+
+-- III. Inserción de 8 Jugadores por Equipo (Total 40)
+
+-- Equipo 1: Los Invencibles (id_equipo = 1)
+INSERT INTO jugadores (nombre, id_equipo) VALUES
+('Alberto Sanz', 1), ('Ricardo Mendieta', 1), ('Javier Gómez', 1), ('Daniel Flores', 1),
+('Esteban Ruiz', 1), ('Felipe Castro', 1), ('Gerardo Soto', 1), ('Héctor Vidal', 1);
+
+-- Equipo 2: Máquina Celeste (id_equipo = 2)
+INSERT INTO jugadores (nombre, id_equipo) VALUES
+('Ignacio López', 2), ('Jorge Ramos', 2), ('Kevin Núñez', 2), ('Luis Pérez', 2),
+('Mario Díaz', 2), ('Nicolás Vega', 2), ('Óscar Ortiz', 2), ('Pablo Torres', 2);
+
+-- Equipo 3: Rayos de Sol (id_equipo = 3)
+INSERT INTO jugadores (nombre, id_equipo) VALUES
+('Quique Moya', 3), ('Roberto Cano', 3), ('Samuel Rivas', 3), ('Tomás Luna', 3),
+('Ulises Soler', 3), ('Vicente Mora', 3), ('Walter Gil', 3), ('Xavier Cruz', 3);
+
+-- Equipo 4: Tigres F.C. (id_equipo = 4)
+INSERT INTO jugadores (nombre, id_equipo) VALUES
+('Yago Bernal', 4), ('Zacarías Rey', 4), ('Andrés Peña', 4), ('Bruno Soto', 4),
+('Camilo Soto', 4), ('Diego Mora', 4), ('Eduardo Gil', 4), ('Francisco Cruz', 4);
+
+-- Equipo 5: Deportivo Goleador (id_equipo = 5)
+INSERT INTO jugadores (nombre, id_equipo) VALUES
+('Guillermo Arias', 5), ('Hugo Beltrán', 5), ('Iván Campos', 5), ('Juan Durán', 5),
+('Kike Fuentes', 5), ('Leo García', 5), ('Marcos Herrera', 5), ('Nacho Ibáñez', 5);
+
+-- IV. Inserción de 5 Partidos Jugados
+-- Nota: La suma de goles (local + visitante) no supera 7.
+INSERT INTO partidos (id_local, id_visitante, goles_local, goles_visitante, id_arbitro, fecha) VALUES
+-- Partido 1: 3-2 (Suma: 5)
+(1, 2, 3, 2, 1, '2025-11-01 19:00:00'), 
+-- Partido 2: 4-3 (Suma: 7)
+(3, 4, 4, 3, 2, '2025-11-01 20:00:00'),
+-- Partido 3: 0-1 (Suma: 1)
+(5, 1, 0, 1, 3, '2025-11-08 19:00:00'),
+-- Partido 4: 2-2 (Suma: 4)
+(2, 3, 2, 2, 4, '2025-11-08 20:00:00'),
+-- Partido 5: 5-0 (Suma: 5)
+(4, 5, 5, 0, 5, '2025-11-15 19:00:00');
+
+
+-- V. Inserción de Goles (Relacionando cada gol con su partido y el jugador anotador)
+
+-- P1: 3-2. Goles totales: 5
+-- Local (Equipo 1: Jugadores 1-8): 3 goles
+INSERT INTO goles (id_partido, id_jugador) VALUES (1, 1), (1, 2), (1, 1);
+-- Visitante (Equipo 2: Jugadores 9-16): 2 goles
+INSERT INTO goles (id_partido, id_jugador) VALUES (1, 9), (1, 10);
+
+-- P2: 4-3. Goles totales: 7
+-- Local (Equipo 3: Jugadores 17-24): 4 goles
+INSERT INTO goles (id_partido, id_jugador) VALUES (2, 17), (2, 18), (2, 17), (2, 19);
+-- Visitante (Equipo 4: Jugadores 25-32): 3 goles
+INSERT INTO goles (id_partido, id_jugador) VALUES (2, 25), (2, 26), (2, 27);
+
+-- P3: 0-1. Goles totales: 1
+-- Local (Equipo 5: Jugadores 33-40): 0 goles
+-- Visitante (Equipo 1: Jugadores 1-8): 1 gol
+INSERT INTO goles (id_partido, id_jugador) VALUES (3, 3);
+
+-- P4: 2-2. Goles totales: 4
+-- Local (Equipo 2: Jugadores 9-16): 2 goles
+INSERT INTO goles (id_partido, id_jugador) VALUES (4, 11), (4, 12);
+-- Visitante (Equipo 3: Jugadores 17-24): 2 goles
+INSERT INTO goles (id_partido, id_jugador) VALUES (4, 20), (4, 21);
+
+-- P5: 5-0. Goles totales: 5
+-- Local (Equipo 4: Jugadores 25-32): 5 goles
+INSERT INTO goles (id_partido, id_jugador) VALUES (5, 28), (5, 29), (5, 28), (5, 30), (5, 31);
+-- Visitante (Equipo 5: Jugadores 33-40): 0 goles
